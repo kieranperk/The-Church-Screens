@@ -1,19 +1,5 @@
 [
  {
-  "id": 2160,
-  "title": "The Young'Uns",
-  "type": "Music",
-  "image": "https://images.savoysystems.co.uk/CVK/2159.png",
-  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=2160",
-  "performances": [
-   {
-    "date": "2026-12-19",
-    "time": "19:00",
-    "soldOut": false
-   }
-  ]
- },
- {
   "id": 11386,
   "title": "New Years Eve Party",
   "type": "Music",
