@@ -1,0 +1,450 @@
+[
+ {
+  "id": 2160,
+  "title": "The Young'Uns",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/2159.png",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=2160",
+  "performances": [
+   {
+    "date": "2026-12-19",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 11386,
+  "title": "New Years Eve Party",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/11385.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=11386",
+  "performances": [
+   {
+    "date": "2026-12-31",
+    "time": "19:30",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 10066,
+  "title": "Scott Bennett &amp; Friends ",
+  "type": "Comedy",
+  "image": "https://images.savoysystems.co.uk/CVK/10065.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=10066",
+  "performances": [
+   {
+    "date": "2027-01-13",
+    "time": "18:30",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 20192,
+  "title": "Dave McCabe (The Zutons)",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/20194.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=20192",
+  "performances": [
+   {
+    "date": "2027-02-06",
+    "time": "Doors 7pm",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 10190,
+  "title": "Arthur Coates &amp; Kerran Cotterell",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/10189.jpg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=10190",
+  "performances": [
+   {
+    "date": "2027-02-13",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 13469,
+  "title": "Arcadia Roots",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/13474.jpg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=13469",
+  "performances": [
+   {
+    "date": "2027-02-19",
+    "time": "21:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 9479,
+  "title": "Deptford Northern Soul Club",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/9478.png",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=9479",
+  "performances": [
+   {
+    "date": "2027-02-20",
+    "time": "17:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 6905,
+  "title": "The Deborah Bonham Band",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/6904.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=6905",
+  "performances": [
+   {
+    "date": "2027-02-27",
+    "time": "21:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 12425,
+  "title": "DJ Yoda with Support",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/14426.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=12425",
+  "performances": [
+   {
+    "date": "2027-03-06",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 12945,
+  "title": "The Bluetones Acoustic",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/12944.jpg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=12945",
+  "performances": [
+   {
+    "date": "2027-03-13",
+    "time": "21:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 14707,
+  "title": "The Real People",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/14706.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=14707",
+  "performances": [
+   {
+    "date": "2027-03-19",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 12951,
+  "title": "Blind Lemon",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/12950.png",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=12951",
+  "performances": [
+   {
+    "date": "2027-03-20",
+    "time": "20:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 10246,
+  "title": "AKA Noel Gallagher/These Smiths",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/10245.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=10246",
+  "performances": [
+   {
+    "date": "2027-04-10",
+    "time": "19:30",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 12394,
+  "title": "Carter Sampson With Band",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/23118.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=12394",
+  "performances": [
+   {
+    "date": "2027-04-15",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 8199,
+  "title": "Chris Helme &amp; Band Plus Support",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/16144.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=8199",
+  "performances": [
+   {
+    "date": "2027-04-17",
+    "time": "16:30",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 22294,
+  "title": "Gypsy Pistoleros",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/22293.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=22294",
+  "performances": [
+   {
+    "date": "2027-04-22",
+    "time": "Doors 7pm",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 13059,
+  "title": "Dub Catalyst",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/13063.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=13059",
+  "performances": [
+   {
+    "date": "2027-04-23",
+    "time": "21:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 17750,
+  "title": "80s Disco - Club Tropicana",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/17749.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=17750",
+  "performances": [
+   {
+    "date": "2027-04-24",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 10805,
+  "title": "Decadence Day Party 2",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/10802.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=10805",
+  "performances": [
+   {
+    "date": "2027-05-01",
+    "time": "14:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 14304,
+  "title": "Space",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/14302.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=14304",
+  "performances": [
+   {
+    "date": "2027-05-07",
+    "time": "19:25",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 17714,
+  "title": "Proud Mary - Full Band",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/17713.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=17714",
+  "performances": [
+   {
+    "date": "2027-05-09",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 20531,
+  "title": "Sons Of Town Hall",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/20530.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=20531",
+  "performances": [
+   {
+    "date": "2027-05-18",
+    "time": "18:55",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 19555,
+  "title": "Allegro 3.0",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/19554.jpg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=19555",
+  "performances": [
+   {
+    "date": "2027-05-30",
+    "time": "14:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 22554,
+  "title": "Simply Dillon",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/22553.jpg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=22554",
+  "performances": [
+   {
+    "date": "2027-06-05",
+    "time": "doors 7pm",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 15935,
+  "title": "Luke Combs Experience",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/15934.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=15935",
+  "performances": [
+   {
+    "date": "2027-06-12",
+    "time": "20:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 23194,
+  "title": "Ian Prowse Trio",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/23193.jpeg",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=23194",
+  "performances": [
+   {
+    "date": "2027-07-02",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 22562,
+  "title": "Big boss Man / Cristal Teardrop",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/22561.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=22562",
+  "performances": [
+   {
+    "date": "2027-07-03",
+    "time": "doors 7pm",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 7142,
+  "title": "Albert Lee ",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/7141.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=7142",
+  "performances": [
+   {
+    "date": "2027-10-02",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 13076,
+  "title": "Moretallica",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/13090.webp",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=13076",
+  "performances": [
+   {
+    "date": "2027-10-09",
+    "time": "21:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 22054,
+  "title": "The Irish House Party",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/22053.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=22054",
+  "performances": [
+   {
+    "date": "2027-10-29",
+    "time": "19:00",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 22573,
+  "title": "Heartbreak - The Tom Petty Show",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/22572.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=22573",
+  "performances": [
+   {
+    "date": "2027-10-30",
+    "time": "doors 7pm",
+    "soldOut": false
+   }
+  ]
+ },
+ {
+  "id": 19545,
+  "title": "Beatlemania ",
+  "type": "Music",
+  "image": "https://images.savoysystems.co.uk/CVK/19552.jfif",
+  "url": "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn?f=19545",
+  "performances": [
+   {
+    "date": "2027-11-27",
+    "time": "Doors 7pm",
+    "soldOut": false
+   }
+  ]
+ }
+]

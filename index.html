@@ -15,14 +15,33 @@
   body { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; }
 
   /* Logo – top, centred */
-  header { flex: 0 0 24vh; height: 24vh; display: flex; align-items: center; justify-content: center; padding-top: 1vh; }
+  header { flex: 0 0 22vh; height: 22vh; display: flex; align-items: center; justify-content: center; padding-top: 1vh; }
   header img { height: 100%; width: auto; display: block; }
 
   /* Carousel */
   main { flex: 1 1 auto; width: 100%; position: relative; }
-  .slide { position: absolute; inset: 0 3vw 4vh 3vw; opacity: 0; transition: opacity 1s ease; display: flex; align-items: center; justify-content: center; }
+  .slide {
+    position: absolute; inset: 0 5vw 4vh 5vw; opacity: 0; transition: opacity 1s ease;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr);
+    align-items: center; justify-items: center; pointer-events: none;
+  }
   .slide.active { opacity: 1; }
-  .slide img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .art { width: 100%; height: 100%; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .art img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+
+  /* Event slide: poster left, details right */
+  .slide.has-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; justify-items: stretch; }
+  .slide.has-info .art { justify-content: flex-end; }
+  .slide.has-info.no-art { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .info { max-width: 100%; }
+  .tag { font-size: 2.3vh; letter-spacing: 0.35em; text-transform: uppercase; opacity: 0.65; }
+  .title { font-size: 7vh; font-weight: bold; line-height: 1.06; margin: 1.6vh 0 4vh; overflow-wrap: anywhere; }
+  .when { margin-bottom: 2.4vh; }
+  .when .d { display: block; font-size: 4.6vh; line-height: 1.15; }
+  .when .t { display: block; font-size: 4.6vh; line-height: 1.15; opacity: 0.8; }
+  .when .so { font-size: 2.4vh; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.8; }
+  .more { font-size: 2.6vh; opacity: 0.6; letter-spacing: 0.1em; }
+  .soldout { display: inline-block; margin-top: 3vh; padding: 1vh 2vw; border: 0.4vh solid #fff; font-size: 3vh; letter-spacing: 0.3em; text-transform: uppercase; }
 
   /* Empty state */
   .empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; }
@@ -53,11 +72,14 @@
 <script>
 /* ============================ SETTINGS ============================ */
 const CONFIG = {
-  postersFolder: 'posters/',   // folder next to this file holding the poster images
-  secondsPerPoster: 12,        // time each poster stays on screen
-  refreshMinutes: 5,           // how often to re-check the folder for changes
+  eventsFile: 'events.json',   // kept up to date by the GitHub Action (scripts/fetch_events.py)
+  maxEvents: 12,               // how many upcoming events to cycle through
+  maxDatesShown: 3,            // dates listed per event before "+ N more dates"
+  postersFolder: 'posters/',   // OPTIONAL extra posters (shown after the events). Safe to leave empty/missing.
+  secondsPerPoster: 8,         // time each slide stays on screen
+  refreshMinutes: 10,          // how often to re-check for changes
   reloadEveryHours: 12,        // full page reload to keep long-running screens healthy (0 = off)
-  fallbackList: [],            // e.g. ['quiz-night.jpg','gig.png'] – used if the folder can't be listed
+  fallbackList: [],            // e.g. ['quiz-night.jpg'] – extra posters if the folder can't be listed
   guessUpTo: 0                 // last resort: tries poster1.jpg … posterN.jpg
 };
 
@@ -65,7 +87,7 @@ const CONFIG = {
    Browsers block fullscreen until the page gets a click/key/touch, so
    this tries on load and then on the very first interaction. For a
    screen that must start fullscreen with no one touching it, launch the
-   browser in kiosk mode:  chrome --kiosk church-venue-screen.html
+   browser in kiosk mode:  chrome --kiosk <page address>
    ==================================================================== */
 const root = document.documentElement;
 const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
@@ -89,12 +111,52 @@ window.addEventListener('mousemove', () => {
   mouseT = setTimeout(() => document.body.classList.remove('show-cursor'), 3000);
 });
 
-/* ============================ FINDING POSTERS ============================
-   Tries: posters/posters.json  →  folder listing  →  fallbackList  →  guess
-   ======================================================================== */
-const IMG_RE = /\.(jpe?g|png|webp|gif|avif)$/i;
-const folder = CONFIG.postersFolder.replace(/\/?$/, '/');
+/* ============================ HELPERS ============================ */
+const decoder = document.createElement('textarea');
+const decode = s => { decoder.innerHTML = s || ''; return decoder.value; };
+const todayLondon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); // YYYY-MM-DD
 
+function fmtDate(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d, 12));
+  const opts = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' };
+  if (y !== Number(todayLondon().slice(0, 4))) opts.year = 'numeric';
+  return dt.toLocaleDateString('en-GB', opts);
+}
+function fmtTime(t) {
+  t = (t || '').trim();
+  const m = /^(\d{1,2}):(\d{2})$/.exec(t);
+  if (!m) return t.toLowerCase();
+  let h = Number(m[1]);
+  const ap = h >= 12 ? 'pm' : 'am';
+  h = h % 12 || 12;
+  return h + (m[2] === '00' ? '' : ':' + m[2]) + ap;
+}
+
+/* ============================ BUILDING THE SLIDE LIST ============================ */
+async function loadEventItems() {
+  try {
+    const r = await fetch(CONFIG.eventsFile + '?t=' + Date.now(), { cache: 'no-store' });
+    if (!r.ok) throw 0;
+    const all = await r.json();
+    if (!Array.isArray(all)) throw 0;
+    const today = todayLondon();
+    return all
+      .map(e => ({ ...e, upcoming: (e.performances || []).filter(p => p.date >= today) }))
+      .filter(e => e.upcoming.length)
+      .sort((a, b) => a.upcoming[0].date.localeCompare(b.upcoming[0].date))
+      .slice(0, CONFIG.maxEvents)
+      .map(e => ({
+        kind: 'event', key: 'e' + e.id, image: e.image,
+        title: decode(e.title), type: decode(e.type),
+        perfs: e.upcoming.map(p => ({ date: p.date, time: p.time, soldOut: !!p.soldOut }))
+      }));
+  } catch (e) { return []; }
+}
+
+/* Optional extra posters from a folder: posters.json → folder listing → fallbackList → guess */
+const IMG_RE = /\.(jpe?g|jfif|png|webp|gif|avif)$/i;
+const folder = CONFIG.postersFolder.replace(/\/?$/, '/');
 async function fromManifest() {
   const r = await fetch(folder + 'posters.json?t=' + Date.now(), { cache: 'no-store' });
   if (!r.ok) throw 0;
@@ -116,38 +178,71 @@ const exists = url => new Promise(res => { const i = new Image(); i.onload = () 
 async function fromGuess() {
   const found = [];
   for (let n = 1; n <= CONFIG.guessUpTo; n++)
-    for (const ext of ['jpg','jpeg','png','webp'])
-      if (await exists(`${folder}poster${n}.${ext}`)) { found.push(`poster${n}.${ext}`); break; }
+    for (const ext of ['jpg','jpeg','png','webp']) if (await exists(`${folder}poster${n}.${ext}`)) { found.push(`poster${n}.${ext}`); break; }
   return found;
 }
-async function findPosters() {
-  for (const fn of [fromManifest, fromListing]) { try { const l = await fn(); if (l.length) return l; } catch (e) {} }
-  if (CONFIG.fallbackList.length) return CONFIG.fallbackList.slice();
-  if (CONFIG.guessUpTo > 0) return fromGuess();
-  return [];
+async function loadPosterItems() {
+  let names = [];
+  for (const fn of [fromManifest, fromListing]) { try { names = await fn(); if (names.length) break; } catch (e) {} }
+  if (!names.length && CONFIG.fallbackList.length) names = CONFIG.fallbackList.slice();
+  if (!names.length && CONFIG.guessUpTo > 0) names = await fromGuess();
+  names.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  return names.map(n => ({ kind: 'poster', key: 'p' + n, image: folder + encodeURIComponent(n) }));
 }
 
 /* ============================ CAROUSEL ============================ */
 const stage = document.getElementById('stage');
 const barEl = document.getElementById('bar');
 const emptyEl = document.getElementById('empty');
-let files = [], slides = [], idx = -1, timer = null, barAnim = null;
-const sameList = (a, b) => a.length === b.length && a.every((v, i) => v === b[i]);
+let items = [], slides = [], idx = -1, timer = null, barAnim = null;
+
+function el(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text != null) n.textContent = text;
+  return n;
+}
+
+function makeSlide(item) {
+  const s = el('div', 'slide');
+  const art = el('div', 'art');
+  const img = document.createElement('img');
+  img.alt = '';
+  img.referrerPolicy = 'no-referrer';
+  img.onerror = () => {
+    if (item.kind === 'event') { art.remove(); s.classList.add('no-art'); }
+    else s.dataset.broken = '1';
+  };
+  if (item.image) img.src = item.image; else img.onerror();
+  art.appendChild(img);
+  s.appendChild(art);
+
+  if (item.kind === 'event') {
+    s.classList.add('has-info');
+    const info = el('div', 'info');
+    if (item.type) info.appendChild(el('div', 'tag', item.type));
+    info.appendChild(el('h2', 'title', item.title));
+    const allSold = item.perfs.every(p => p.soldOut);
+    item.perfs.slice(0, CONFIG.maxDatesShown).forEach(p => {
+      const w = el('div', 'when');
+      w.appendChild(el('span', 'd', fmtDate(p.date)));
+      const t = el('span', 't', fmtTime(p.time));
+      if (p.soldOut && !allSold) t.appendChild(el('span', 'so', '  ·  sold out'));
+      w.appendChild(t);
+      info.appendChild(w);
+    });
+    const extra = item.perfs.length - CONFIG.maxDatesShown;
+    if (extra > 0) info.appendChild(el('div', 'more', `+ ${extra} more date${extra > 1 ? 's' : ''}`));
+    if (allSold) info.appendChild(el('div', 'soldout', 'Sold out'));
+    s.appendChild(info);
+  }
+  return s;
+}
 
 function build(list) {
   slides.forEach(s => s.remove());
-  slides = [];
-  list.forEach(name => {
-    const s = document.createElement('div');
-    s.className = 'slide';
-    const img = document.createElement('img');
-    img.alt = '';
-    img.onerror = () => { s.dataset.broken = '1'; };
-    img.src = folder + encodeURIComponent(name);
-    s.appendChild(img);
-    stage.insertBefore(s, emptyEl);
-    slides.push(s);
-  });
+  slides = list.map(makeSlide);
+  slides.forEach(s => stage.insertBefore(s, emptyEl));
   emptyEl.classList.toggle('show', list.length === 0);
   barEl.parentElement.style.display = list.length > 1 ? 'block' : 'none';
 }
@@ -165,18 +260,17 @@ function show(i) {
 }
 
 async function refresh() {
-  let list = [];
-  try { list = await findPosters(); } catch (e) {}
-  list.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-  if (sameList(list, files)) return;          // unchanged – don't interrupt playback
-  const current = files[idx];
-  files = list;
-  build(files);
-  const keep = files.indexOf(current);
+  const [ev, po] = await Promise.all([loadEventItems(), loadPosterItems().catch(() => [])]);
+  const next = ev.concat(po);
+  if (JSON.stringify(next) === JSON.stringify(items)) return;   // unchanged – don't interrupt playback
+  const current = items[idx] && items[idx].key;
+  items = next;
+  build(items);
+  const keep = items.findIndex(it => it.key === current);
   show(keep >= 0 ? keep : 0);
 }
 
-// ← / → to step through posters while testing
+// ← / → to step through slides while testing
 window.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight') show(idx + 1);
   if (e.key === 'ArrowLeft') show(idx - 1);
