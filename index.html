@@ -56,6 +56,26 @@
   #fsHint { position: fixed; right: 2vw; bottom: 2vh; z-index: 10; font: 1.8vh/1 Georgia, serif; letter-spacing: 0.15em; text-transform: uppercase; color: #fff; opacity: 0.5; cursor: pointer; }
   body.is-fs #fsHint { display: none; }
   body.show-cursor { cursor: default; }
+
+  /* ---------- Portrait layout (class "p" is set by the script) ----------
+     Sizes use vmin so they scale with the short side, which is the screen
+     width in portrait and also when the page is rotated with ?rotate=90. */
+  html.p header { flex: 0 0 13%; height: 13%; padding-top: 2vmin; }
+  html.p .slide { inset: 0 6vmin 4vmin 6vmin; }
+  html.p .slide.has-info { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 4vmin; justify-items: center; }
+  html.p .slide.has-info .art { justify-content: center; align-items: flex-end; }
+  html.p .slide.has-info.no-art { grid-template-rows: minmax(0, 1fr); align-items: center; }
+  html.p .info { text-align: center; width: 100%; }
+  html.p .tag { font-size: 2.6vmin; }
+  html.p .title { font-size: 7.5vmin; margin: 1.2vmin 0 3vmin; }
+  html.p .when { margin-bottom: 2vmin; }
+  html.p .when .d, html.p .when .t { font-size: 4.4vmin; }
+  html.p .when .so { font-size: 2.6vmin; }
+  html.p .more { font-size: 3vmin; }
+  html.p .soldout { font-size: 3.4vmin; margin-top: 2vmin; padding: 1.2vmin 4vmin; border-width: 0.5vmin; }
+  html.p .empty h1 { font-size: 10vmin; }
+  html.p .progress { height: 0.6vmin; }
+  html.p #fsHint { right: 3vmin; bottom: 3vmin; font-size: 2.2vmin; }
 </style>
 </head>
 <body>
@@ -91,11 +111,10 @@ const CONFIG = {
    ==================================================================== */
 const root = document.documentElement;
 const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
-function lockLandscape() { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(()=>{}); } catch (e) {} }
 function goFS() {
   if (isFS()) return;
   const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
-  if (fn) { try { const p = fn.call(root); if (p && p.then) p.then(lockLandscape).catch(()=>{}); } catch (e) {} }
+  if (fn) { try { const p = fn.call(root); if (p && p.catch) p.catch(()=>{}); } catch (e) {} }
 }
 function syncFS() { document.body.classList.toggle('is-fs', isFS()); }
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => { syncFS(); if (!isFS()) setTimeout(goFS, 300); }));
@@ -103,6 +122,30 @@ function syncFS() { document.body.classList.toggle('is-fs', isFS()); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) goFS(); });
 window.addEventListener('load', goFS);
 goFS(); syncFS();
+
+/* ============================ ORIENTATION ============================
+   Landscape and portrait are picked automatically from the screen shape.
+   If a TV is mounted sideways but its player (e.g. a Fire Stick) still
+   sends a landscape picture, add ?rotate=90 or ?rotate=270 to the address
+   and the page turns itself to suit, e.g. .../index.html?rotate=90
+   (use 270 if it comes out upside down).
+   ===================================================================== */
+const ROTATE = (() => { const r = new URLSearchParams(location.search).get('rotate'); return r === '90' || r === '270' ? Number(r) : 0; })();
+function layout() {
+  const W = window.innerWidth, H = window.innerHeight;
+  const b = document.body;
+  let bw = W, bh = H;
+  if (ROTATE) {
+    bw = H; bh = W;
+    b.style.cssText = `position:fixed;top:0;left:0;width:${bw}px;height:${bh}px;transform-origin:0 0;transform:` +
+      (ROTATE === 90 ? `translateX(${W}px) rotate(90deg)` : `translateY(${H}px) rotate(-90deg)`);
+  } else {
+    b.style.cssText = '';
+  }
+  document.documentElement.classList.toggle('p', bw < bh);
+}
+window.addEventListener('resize', layout);
+layout();
 
 let mouseT;
 window.addEventListener('mousemove', () => {
