@@ -12,10 +12,13 @@ Usage:
 import json
 import re
 import sys
+import time
 import urllib.request
+from pathlib import Path
 
 URL = "https://thechurchvenue.savoysystems.co.uk/TheChurchVenue.dll/WhatsOn"
-OUT = "events.json"
+OUT = Path(__file__).resolve().parent.parent / "events.json"
+ATTEMPTS = 3
 
 
 def get_html():
@@ -23,8 +26,15 @@ def get_html():
         with open(sys.argv[1], encoding="utf-8", errors="replace") as f:
             return f.read()
     req = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (church-venue-screen)"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return r.read().decode("utf-8", errors="replace")
+    for attempt in range(1, ATTEMPTS + 1):
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", errors="replace")
+        except OSError as err:  # covers URLError, HTTPError and timeouts
+            if attempt == ATTEMPTS:
+                raise SystemExit(f"Could not fetch {URL}: {err}")
+            print(f"Attempt {attempt} failed ({err}), retrying...")
+            time.sleep(5 * attempt)
 
 
 def extract(html):
@@ -45,8 +55,11 @@ def main():
                 "time": p.get("StartTimeAndNotes", ""),
                 "soldOut": p.get("IsSoldOut") == "Y",
             }
-            for p in e.get("Performances", [])
+            for p in e.get("Performances") or []
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", p.get("StartDate") or "")
         ]
+        if not perfs:
+            continue  # the screen can only show events with a date
         perfs.sort(key=lambda p: (p["date"], p["time"]))
         events.append(
             {
@@ -61,9 +74,9 @@ def main():
 
     if not events:
         # Don't wipe the screen if the site briefly returns nothing.
-        raise SystemExit("No events found - leaving the existing events.json untouched.")
+        raise SystemExit("No dated events found - leaving the existing events.json untouched.")
 
-    events.sort(key=lambda e: (e["performances"][0]["date"] if e["performances"] else "9999", e["title"]))
+    events.sort(key=lambda e: (e["performances"][0]["date"], e["title"]))
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(events, f, ensure_ascii=False, indent=1)
         f.write("\n")

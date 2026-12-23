@@ -27,21 +27,40 @@
   }
   .slide.active { opacity: 1; }
   .art { width: 100%; height: 100%; min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; }
-  .art img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .art img { width: 100%; height: 100%; object-fit: contain; display: block; }
 
   /* Event slide: poster left, details right */
   .slide.has-info { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 5vw; justify-items: stretch; }
-  .slide.has-info .art { justify-content: flex-end; }
-  .slide.has-info.no-art { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .slide.no-art .art { display: none; }
+  .slide.has-info.no-art { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; }
   .info { max-width: 100%; }
   .tag { font-size: 2.3vh; letter-spacing: 0.35em; text-transform: uppercase; opacity: 0.65; }
-  .title { font-size: 7vh; font-weight: bold; line-height: 1.06; margin: 1.6vh 0 4vh; overflow-wrap: anywhere; }
+  .title { font-size: calc(7vh * var(--fit, 1)); font-weight: bold; line-height: 1.06; margin: 1.6vh 0 4vh; overflow-wrap: break-word; text-wrap: balance; }
   .when { margin-bottom: 2.4vh; }
-  .when .d { display: block; font-size: 4.6vh; line-height: 1.15; }
-  .when .t { display: block; font-size: 4.6vh; line-height: 1.15; opacity: 0.8; }
+  .when .d { display: block; font-size: calc(4.6vh * max(0.7, var(--fit, 1))); line-height: 1.15; }
+  .when .t { display: block; font-size: calc(4.6vh * max(0.7, var(--fit, 1))); line-height: 1.15; opacity: 0.8; }
   .when .so { font-size: 2.4vh; letter-spacing: 0.2em; text-transform: uppercase; opacity: 0.8; }
+  .multi .when { margin-bottom: 1.2vh; }
+  .multi .when .d, .multi .when .t { display: inline; }   /* several dates: one line each */
+  .multi .when .d { margin-right: 0.5em; }
   .more { font-size: 2.6vh; opacity: 0.6; letter-spacing: 0.1em; }
   .soldout { display: inline-block; margin-top: 3vh; padding: 1vh 2vw; border: 0.4vh solid #fff; font-size: 3vh; letter-spacing: 0.3em; text-transform: uppercase; }
+
+  /* "Tonight" / "Today" badge */
+  .badge { display: inline-block; padding: 0.8vh 2.4vh; background: #fff; color: #000; font-size: 4vh; font-weight: bold; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1vh; }
+
+  /* Booking QR code */
+  .book { display: flex; align-items: center; gap: 2.5vh; margin-top: 3.5vh; font-size: 2.8vh; line-height: 1.35; }
+  .book svg { flex: none; width: 24vh; height: 24vh; background: #fff; }
+  .slide.no-art .book { justify-content: center; text-align: left; }
+
+  /* "Coming up" list */
+  .list { width: 100%; max-width: 150vh; }
+  .list h2 { font-size: 5vh; font-weight: normal; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; margin-bottom: 2.5vh; }
+  .row { display: flex; align-items: baseline; gap: 3vh; padding: 1.25vh 0; border-top: 1px solid rgba(255,255,255,0.25); font-size: 3.6vh; line-height: 1.2; }
+  .row .rd { flex: 0 0 24vh; opacity: 0.75; }
+  .row .rt { flex: 1 1 0; min-width: 0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .rs { flex: none; opacity: 0.75; }
 
   /* Empty state */
   .empty { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; }
@@ -52,9 +71,11 @@
   .progress { position: fixed; left: 0; bottom: 0; width: 100%; height: 0.5vh; z-index: 5; }
   .progress i { display: block; height: 100%; width: 0; background: #fff; }
 
-  /* Fullscreen hint – disappears once fullscreen */
-  #fsHint { position: fixed; right: 2vw; bottom: 2vh; z-index: 10; font: 1.8vh/1 Georgia, serif; letter-spacing: 0.15em; text-transform: uppercase; color: #fff; opacity: 0.5; cursor: pointer; }
+  /* Fullscreen hint – shown briefly at start-up and when the mouse moves, never once fullscreen */
+  #fsHint { position: fixed; right: 2vw; bottom: 2vh; z-index: 10; font: 1.8vh/1 Georgia, serif; letter-spacing: 0.15em; text-transform: uppercase; color: #fff; opacity: 0; transition: opacity 0.5s; cursor: pointer; }
+  body.show-cursor #fsHint { opacity: 0.5; }
   body.is-fs #fsHint { display: none; }
+  @media (display-mode: fullscreen) { #fsHint { display: none; } }
   body.show-cursor { cursor: default; }
 
   /* ---------- Portrait layout (class "p" is set by the script) ----------
@@ -64,15 +85,24 @@
   html.p .slide { inset: 0 6vmin 4vmin 6vmin; }
   html.p .slide.has-info { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; row-gap: 4vmin; justify-items: center; }
   html.p .slide.has-info .art { justify-content: center; align-items: flex-end; }
+  html.p .slide.has-info .art img { object-position: bottom; }
   html.p .slide.has-info.no-art { grid-template-rows: minmax(0, 1fr); align-items: center; }
   html.p .info { text-align: center; width: 100%; }
   html.p .tag { font-size: 2.6vmin; }
-  html.p .title { font-size: 7.5vmin; margin: 1.2vmin 0 3vmin; }
+  html.p .title { font-size: calc(7.5vmin * var(--fit, 1)); margin: 1.2vmin 0 3vmin; }
   html.p .when { margin-bottom: 2vmin; }
-  html.p .when .d, html.p .when .t { font-size: 4.4vmin; }
+  html.p .when .d, html.p .when .t { font-size: calc(4.4vmin * max(0.7, var(--fit, 1))); }
   html.p .when .so { font-size: 2.6vmin; }
   html.p .more { font-size: 3vmin; }
   html.p .soldout { font-size: 3.4vmin; margin-top: 2vmin; padding: 1.2vmin 4vmin; border-width: 0.5vmin; }
+  html.p .badge { font-size: 4.4vmin; padding: 1vmin 2.6vmin; margin-bottom: 1.5vmin; }
+  html.p .book { justify-content: center; text-align: left; font-size: 3.4vmin; gap: 3vmin; margin-top: 3vmin; }
+  html.p .book svg { width: 25vmin; height: 25vmin; }
+  html.p .list { max-width: none; }
+  html.p .list h2 { font-size: 7vmin; margin-bottom: 5vmin; }
+  html.p .row { flex-wrap: wrap; gap: 0 3vmin; padding: 2.4vmin 0; font-size: 4vmin; }
+  html.p .row .rd { flex: 1 1 0; }
+  html.p .row .rt { order: 3; flex: 0 0 100%; font-size: 5vmin; }
   html.p .empty h1 { font-size: 10vmin; }
   html.p .progress { height: 0.6vmin; }
   html.p #fsHint { right: 3vmin; bottom: 3vmin; font-size: 2.2vmin; }
@@ -89,6 +119,7 @@
 <div class="progress"><i id="bar"></i></div>
 <div id="fsHint">Click for fullscreen</div>
 
+<script src="qr.js"></script>
 <script>
 /* ============================ SETTINGS ============================ */
 const CONFIG = {
@@ -96,9 +127,13 @@ const CONFIG = {
   maxEvents: 12,               // how many upcoming events to cycle through
   maxDatesShown: 3,            // dates listed per event before "+ N more dates"
   postersFolder: 'posters/',   // OPTIONAL extra posters (shown after the events). Safe to leave empty/missing.
-  secondsPerPoster: 8,         // time each slide stays on screen
+  secondsPerPoster: 10,        // time each slide stays on screen (long enough to scan the code)
+  showQR: true,                // booking QR code on each event (hidden when sold out)
+  tonightEvery: 3,             // on show days, repeat today's event after every N other slides (0 = no repeats)
+  listSize: 8,                 // dates on the "Coming up" slide (0 = no slide)
+  secondsForList: 14,          // time the "Coming up" slide stays on screen
   refreshMinutes: 10,          // how often to re-check for changes
-  reloadEveryHours: 12,        // full page reload to keep long-running screens healthy (0 = off)
+  reloadEveryHours: 12,        // full page reload to keep long-running screens healthy (0 = off; skipped while click-to-fullscreen is active)
   fallbackList: [],            // e.g. ['quiz-night.jpg'] – extra posters if the folder can't be listed
   guessUpTo: 0                 // last resort: tries poster1.jpg … posterN.jpg
 };
@@ -148,11 +183,20 @@ window.addEventListener('resize', layout);
 layout();
 
 let mouseT;
-window.addEventListener('mousemove', () => {
+function showCursor(ms) {
   document.body.classList.add('show-cursor');
   clearTimeout(mouseT);
-  mouseT = setTimeout(() => document.body.classList.remove('show-cursor'), 3000);
-});
+  mouseT = setTimeout(() => document.body.classList.remove('show-cursor'), ms);
+}
+window.addEventListener('mousemove', () => showCursor(3000));
+showCursor(15000);
+
+/* Ask the device not to sleep (needs https; ignored where unsupported) */
+async function keepAwake() {
+  try { if (navigator.wakeLock && !document.hidden) await navigator.wakeLock.request('screen'); } catch (e) {}
+}
+document.addEventListener('visibilitychange', keepAwake);
+keepAwake();
 
 /* ============================ HELPERS ============================ */
 const decoder = document.createElement('textarea');
@@ -160,16 +204,21 @@ const decode = s => { decoder.innerHTML = s || ''; return decoder.value; };
 const todayLondon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); // YYYY-MM-DD
 
 function fmtDate(iso) {
+  const days = Math.round((Date.parse(iso) - Date.parse(todayLondon())) / 86400000);
+  if (days === 0) return 'Today';
+  if (days === 1) return 'Tomorrow';
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d, 12));
   const opts = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' };
   if (y !== Number(todayLondon().slice(0, 4))) opts.year = 'numeric';
-  return dt.toLocaleDateString('en-GB', opts);
+  return dt.toLocaleDateString('en-GB', opts).replace(',', '');
 }
+const fmtShort = iso => new Date(iso + 'T12:00:00Z')
+  .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' }).replace(',', '');
 function fmtTime(t) {
   t = (t || '').trim();
   const m = /^(\d{1,2}):(\d{2})$/.exec(t);
-  if (!m) return t.toLowerCase();
+  if (!m) { t = t.toLowerCase(); return t.charAt(0).toUpperCase() + t.slice(1); }   // e.g. "Doors 7pm"
   let h = Number(m[1]);
   const ap = h >= 12 ? 'pm' : 'am';
   h = h % 12 || 12;
@@ -177,40 +226,104 @@ function fmtTime(t) {
 }
 
 /* ============================ BUILDING THE SLIDE LIST ============================ */
-async function loadEventItems() {
+/* Always bypasses the cache, and gives up after 20s so a hung connection can't stall updates */
+async function fetchFresh(url) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 20000);
   try {
-    const r = await fetch(CONFIG.eventsFile + '?t=' + Date.now(), { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    const all = await r.json();
-    if (!Array.isArray(all)) throw 0;
-    const today = todayLondon();
-    return all
-      .map(e => ({ ...e, upcoming: (e.performances || []).filter(p => p.date >= today) }))
-      .filter(e => e.upcoming.length)
-      .sort((a, b) => a.upcoming[0].date.localeCompare(b.upcoming[0].date))
-      .slice(0, CONFIG.maxEvents)
-      .map(e => ({
-        kind: 'event', key: 'e' + e.id, image: e.image,
-        title: decode(e.title), type: decode(e.type),
-        perfs: e.upcoming.map(p => ({ date: p.date, time: p.time, soldOut: !!p.soldOut }))
-      }));
-  } catch (e) { return []; }
+    const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
+    return await r.text();
+  } finally { clearTimeout(t); }
+}
+
+/* Last good copy of events.json, so a network blip (or a restart while offline) never blanks the screen */
+const CACHE_KEY = 'church-venue-events';
+let lastEvents = [];
+try { lastEvents = JSON.parse(localStorage.getItem(CACHE_KEY)) || []; } catch (e) {}
+
+/* Updates lastEvents. Returns false if the file couldn't be loaded. */
+async function updateEvents() {
+  try {
+    const all = JSON.parse(await fetchFresh(CONFIG.eventsFile));
+    if (!Array.isArray(all)) throw new Error('events file is not a list');
+    lastEvents = all;
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(all)); } catch (e) {}
+    return true;
+  } catch (e) {
+    console.warn('Keeping the last known events:', e);
+    return false;
+  }
+}
+
+/* "Tonight" from 5pm, otherwise "Today". Understands "19:00", "7pm" and "Doors 7pm" */
+function todayLabel(time) {
+  const m = /(\d{1,2})(?:[:.](\d{2}))?\s*(am|pm)?/i.exec(time || '');
+  if (!m) return 'Today';
+  const h = Number(m[1]) % 12 + (/pm/i.test(m[3] || '') || (!m[3] && Number(m[1]) >= 12) ? 12 : 0);
+  return h >= 17 ? 'Tonight' : 'Today';
+}
+
+/* One slide listing the next few dates */
+function listItem() {
+  const today = todayLondon();
+  const rows = lastEvents
+    .flatMap(e => (e.performances || []).filter(p => p.date >= today).map(p => ({ e, p })))
+    .sort((a, b) => (a.p.date + a.p.time).localeCompare(b.p.date + b.p.time))
+    .slice(0, CONFIG.listSize)
+    .map(({ e, p }) => ({
+      date: ['Today', 'Tomorrow'].includes(fmtDate(p.date)) ? fmtDate(p.date) : fmtShort(p.date),
+      title: decode(e.title).trim(), status: p.soldOut ? 'Sold out' : fmtTime(p.time)
+    }));
+  return rows.length >= 3 ? { kind: 'list', key: 'list', rows } : null;
+}
+
+/* Running order: today's events first and repeated throughout, "Coming up" at the start and half way */
+function runningOrder(events, posters) {
+  const tonight = events.filter(e => e.today);
+  const rest = events.filter(e => !e.today).concat(posters);
+  const list = listItem();
+  if (list) {
+    if (rest.length >= 8) rest.splice(Math.ceil(rest.length / 2), 0, list);
+    rest.unshift(list);
+  }
+  const out = tonight.slice();
+  let n = 0;
+  rest.forEach((it, i) => {
+    out.push(it);
+    if (tonight.length && CONFIG.tonightEvery > 0 && (i + 1) % CONFIG.tonightEvery === 0 && i < rest.length - 1)
+      out.push(tonight[n++ % tonight.length]);
+  });
+  const seen = {};   // repeats need their own key so a refresh can find its place again
+  return out.map(it => { const c = seen[it.key] = (seen[it.key] || 0) + 1; return c > 1 ? { ...it, key: it.key + '#' + c } : it; });
+}
+
+function eventItems() {
+  const today = todayLondon();
+  return lastEvents
+    .map(e => ({ ...e, upcoming: (e.performances || []).filter(p => p.date >= today) }))
+    .filter(e => e.upcoming.length)
+    .sort((a, b) => a.upcoming[0].date.localeCompare(b.upcoming[0].date))
+    .slice(0, CONFIG.maxEvents)
+    .map(e => ({
+      kind: 'event', key: 'e' + e.id, image: e.image, url: e.url,
+      today: e.upcoming[0].date === today ? todayLabel(e.upcoming[0].time) : '',
+      title: decode(e.title).trim(), type: decode(e.type),
+      // "when" is part of the item so slides rebuild when a date becomes Tomorrow / Today
+      perfs: e.upcoming.map(p => ({ when: fmtDate(p.date), time: p.time, soldOut: !!p.soldOut }))
+    }));
 }
 
 /* Optional extra posters from a folder: posters.json → folder listing → fallbackList → guess */
 const IMG_RE = /\.(jpe?g|jfif|png|webp|gif|avif)$/i;
 const folder = CONFIG.postersFolder.replace(/\/?$/, '/');
 async function fromManifest() {
-  const r = await fetch(folder + 'posters.json?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw 0;
-  const list = await r.json();
+  const list = JSON.parse(await fetchFresh(folder + 'posters.json'));
   if (!Array.isArray(list)) throw 0;
   return list.filter(n => IMG_RE.test(n));
 }
 async function fromListing() {
-  const r = await fetch(folder + '?t=' + Date.now(), { cache: 'no-store' });
-  if (!r.ok) throw 0;
-  const doc = new DOMParser().parseFromString(await r.text(), 'text/html');
+  const doc = new DOMParser().parseFromString(await fetchFresh(folder), 'text/html');
   const names = [...doc.querySelectorAll('a[href]')]
     .map(a => decodeURIComponent(a.getAttribute('href').split('?')[0].split('/').pop()))
     .filter(n => IMG_RE.test(n));
@@ -246,29 +359,46 @@ function el(tag, cls, text) {
   return n;
 }
 
+function makeListSlide(item) {
+  const s = el('div', 'slide');
+  const box = el('div', 'list');
+  box.appendChild(el('h2', '', 'Coming up'));
+  item.rows.forEach(r => {
+    const row = el('div', 'row');
+    row.append(el('span', 'rd', r.date), el('span', 'rt', r.title), el('span', 'rs', r.status));
+    box.appendChild(row);
+  });
+  s.appendChild(box);
+  return s;
+}
+
 function makeSlide(item) {
+  if (item.kind === 'list') return makeListSlide(item);
   const s = el('div', 'slide');
   const art = el('div', 'art');
   const img = document.createElement('img');
   img.alt = '';
   img.referrerPolicy = 'no-referrer';
-  img.onerror = () => {
-    if (item.kind === 'event') { art.remove(); s.classList.add('no-art'); }
-    else s.dataset.broken = '1';
+  const failed = bad => {   // events fall back to text only; plain posters are skipped
+    if (item.kind === 'event') s.classList.toggle('no-art', bad);
+    else if (bad) s.dataset.broken = '1'; else delete s.dataset.broken;
   };
-  if (item.image) img.src = item.image; else img.onerror();
+  img.onload = () => { delete img.dataset.retry; failed(false); };
+  img.onerror = () => { img.dataset.retry = '1'; failed(true); };
+  if (item.image) img.src = item.image; else failed(true);
   art.appendChild(img);
   s.appendChild(art);
 
   if (item.kind === 'event') {
     s.classList.add('has-info');
-    const info = el('div', 'info');
-    if (item.type) info.appendChild(el('div', 'tag', item.type));
-    info.appendChild(el('h2', 'title', item.title));
+    const info = el('div', 'info' + (item.perfs.length > 1 && CONFIG.maxDatesShown > 1 ? ' multi' : ''));
+    if (item.today) info.appendChild(el('div', 'badge', item.today));
+    else if (item.type) info.appendChild(el('div', 'tag', item.type));
+    info.appendChild(el('h2', 'title', item.title.replace(/\//g, '/\u200b')));   // allow a line break after "/"
     const allSold = item.perfs.every(p => p.soldOut);
-    item.perfs.slice(0, CONFIG.maxDatesShown).forEach(p => {
+    item.perfs.slice(0, CONFIG.maxDatesShown).forEach((p, i) => {
       const w = el('div', 'when');
-      w.appendChild(el('span', 'd', fmtDate(p.date)));
+      if (!(item.today && i === 0)) w.appendChild(el('span', 'd', p.when));   // the badge already says it
       const t = el('span', 't', fmtTime(p.time));
       if (p.soldOut && !allSold) t.appendChild(el('span', 'so', '  ·  sold out'));
       w.appendChild(t);
@@ -277,15 +407,34 @@ function makeSlide(item) {
     const extra = item.perfs.length - CONFIG.maxDatesShown;
     if (extra > 0) info.appendChild(el('div', 'more', `+ ${extra} more date${extra > 1 ? 's' : ''}`));
     if (allSold) info.appendChild(el('div', 'soldout', 'Sold out'));
+    const qr = CONFIG.showQR && !allSold && /^https?:/.test(item.url || '') && window.qrSvg && qrSvg(item.url);
+    if (qr) {
+      const book = el('div', 'book');
+      book.append(qr, el('div', '', 'Scan for details & booking'));
+      info.appendChild(book);
+    }
     s.appendChild(info);
   }
   return s;
 }
 
+/* Shrink the title until the details fit the slide (long names, several dates) */
+function fitTitle(s) {
+  const title = s.querySelector('.title');
+  if (!title) return;
+  const info = title.parentElement;
+  const maxH = s.clientHeight * (root.classList.contains('p') ? 0.5 : 1);   // portrait: leave half for the poster
+  for (let fit = 1; fit >= 0.5; fit -= 0.05) {
+    info.style.setProperty('--fit', fit);
+    if (info.offsetHeight <= maxH && title.scrollWidth <= title.clientWidth) break;
+  }
+}
+window.addEventListener('resize', () => slides.forEach(fitTitle));   // runs after layout() has set the orientation
+
 function build(list) {
   slides.forEach(s => s.remove());
   slides = list.map(makeSlide);
-  slides.forEach(s => stage.insertBefore(s, emptyEl));
+  slides.forEach(s => { stage.insertBefore(s, emptyEl); fitTitle(s); });
   emptyEl.classList.toggle('show', list.length === 0);
   barEl.parentElement.style.display = list.length > 1 ? 'block' : 'none';
 }
@@ -296,16 +445,23 @@ function show(i) {
   let guard = 0;
   while (slides[idx].dataset.broken && guard++ < slides.length) idx = (idx + 1) % slides.length;
   slides.forEach((s, n) => s.classList.toggle('active', n === idx));
+  const ms = 1000 * (items[idx].kind === 'list' ? CONFIG.secondsForList : CONFIG.secondsPerPoster);
   if (barAnim) barAnim.cancel();
-  barAnim = barEl.animate([{ width: '0%' }, { width: '100%' }], { duration: CONFIG.secondsPerPoster * 1000, easing: 'linear', fill: 'forwards' });
+  barAnim = barEl.animate([{ width: '0%' }, { width: '100%' }], { duration: ms, easing: 'linear', fill: 'forwards' });
   clearTimeout(timer);
-  if (slides.length > 1) timer = setTimeout(() => show(idx + 1), CONFIG.secondsPerPoster * 1000);
+  if (slides.length > 1) timer = setTimeout(() => show(idx + 1), ms);
 }
 
+let started = false;
 async function refresh() {
-  const [ev, po] = await Promise.all([loadEventItems(), loadPosterItems().catch(() => [])]);
-  const next = ev.concat(po);
-  if (JSON.stringify(next) === JSON.stringify(items)) return;   // unchanged – don't interrupt playback
+  const online = await updateEvents();
+  const posters = online ? await loadPosterItems().catch(() => []) : items.filter(it => it.kind === 'poster');
+  const next = runningOrder(eventItems(), posters);
+  if (started && JSON.stringify(next) === JSON.stringify(items)) {   // unchanged – don't interrupt playback
+    stage.querySelectorAll('img[data-retry]').forEach(i => { i.src = i.src; });   // retry images that failed
+    return;
+  }
+  started = true;
   const current = items[idx] && items[idx].key;
   items = next;
   build(items);
@@ -321,7 +477,16 @@ window.addEventListener('keydown', e => {
 
 refresh();
 setInterval(refresh, CONFIG.refreshMinutes * 60 * 1000);
-if (CONFIG.reloadEveryHours > 0) setTimeout(() => location.reload(), CONFIG.reloadEveryHours * 3600 * 1000);
+
+/* Periodic reload. Skipped while click-to-fullscreen is active (a reload would drop out of it and
+   need another click), and put off while offline (it would leave a browser error page on screen). */
+async function reloadWhenSafe() {
+  if (!isFS()) {
+    try { await fetchFresh(location.pathname); location.reload(); return; } catch (e) {}
+  }
+  setTimeout(reloadWhenSafe, CONFIG.refreshMinutes * 60 * 1000);
+}
+if (CONFIG.reloadEveryHours > 0) setTimeout(reloadWhenSafe, CONFIG.reloadEveryHours * 3600 * 1000);
 </script>
 </body>
 </html>
