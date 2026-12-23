@@ -49,6 +49,8 @@
   /* "Tonight" / "Today" badge */
   .badge { display: inline-block; padding: 0.8vh 2.4vh; background: #fff; color: #000; font-size: 4vh; font-weight: bold; letter-spacing: 0.2em; text-transform: uppercase; margin-bottom: 1vh; }
 
+  .badge.new { background: none; color: #fff; padding: 0.6vh 2vh; border: 0.35vh solid #fff; font-size: 2.8vh; }
+
   /* Booking QR code */
   .book { display: flex; align-items: center; gap: 2.5vh; margin-top: 3.5vh; font-size: 2.8vh; line-height: 1.35; }
   .book svg { flex: none; width: 24vh; height: 24vh; background: #fff; }
@@ -78,6 +80,10 @@
   @media (display-mode: fullscreen) { #fsHint { display: none; } }
   body.show-cursor { cursor: default; }
 
+  /* Small note for staff when event updates have stopped */
+  #stale { position: fixed; left: 2vw; bottom: 2vh; z-index: 10; font-size: 1.8vh; line-height: 1; opacity: 0.5; display: none; }
+  #stale.show { display: block; }
+
   /* ---------- Portrait layout (class "p" is set by the script) ----------
      Sizes use vmin so they scale with the short side, which is the screen
      width in portrait and also when the page is rotated with ?rotate=90. */
@@ -96,6 +102,7 @@
   html.p .more { font-size: 3vmin; }
   html.p .soldout { font-size: 3.4vmin; margin-top: 2vmin; padding: 1.2vmin 4vmin; border-width: 0.5vmin; }
   html.p .badge { font-size: 4.4vmin; padding: 1vmin 2.6vmin; margin-bottom: 1.5vmin; }
+  html.p .badge.new { font-size: 3.2vmin; padding: 0.8vmin 2.2vmin; border-width: 0.4vmin; }
   html.p .book { justify-content: center; text-align: left; font-size: 3.4vmin; gap: 3vmin; margin-top: 3vmin; }
   html.p .book svg { width: 25vmin; height: 25vmin; }
   html.p .list { max-width: none; }
@@ -105,6 +112,7 @@
   html.p .row .rt { order: 3; flex: 0 0 100%; font-size: 5vmin; }
   html.p .empty h1 { font-size: 10vmin; }
   html.p .progress { height: 0.6vmin; }
+  html.p #stale { left: 3vmin; bottom: auto; top: 3vmin; font-size: 2.2vmin; }
   html.p #fsHint { right: 3vmin; bottom: 3vmin; font-size: 2.2vmin; }
 </style>
 </head>
@@ -117,6 +125,7 @@
 </main>
 
 <div class="progress"><i id="bar"></i></div>
+<div id="stale"></div>
 <div id="fsHint">Click for fullscreen</div>
 
 <script src="qr.js"></script>
@@ -125,6 +134,9 @@
 const CONFIG = {
   eventsFile: 'events.json',   // kept up to date by the GitHub Action (scripts/fetch_events.py)
   maxEvents: 12,               // how many upcoming events to cycle through
+  newForDays: 14,              // how long an event counts as "Just announced" (0 = off)
+  maxNewExtra: 4,              // newly announced events shown even if they're beyond maxEvents
+  staleAfterHours: 24,         // show a small note if event updates stop for this long (0 = off)
   maxDatesShown: 3,            // dates listed per event before "+ N more dates"
   postersFolder: 'posters/',   // OPTIONAL extra posters (shown after the events). Safe to leave empty/missing.
   secondsPerPoster: 10,        // time each slide stays on screen (long enough to scan the code)
@@ -242,6 +254,26 @@ const CACHE_KEY = 'church-venue-events';
 let lastEvents = [];
 try { lastEvents = JSON.parse(localStorage.getItem(CACHE_KEY)) || []; } catch (e) {}
 
+/* Shows a small note when the last successful check of the venue's site is too old,
+   whether the update job has stopped or this screen has lost its connection. */
+const CHECKED_KEY = 'church-venue-checked';
+let lastChecked = null;
+try { lastChecked = localStorage.getItem(CHECKED_KEY); } catch (e) {}
+async function updateStaleNote() {
+  try {
+    const at = JSON.parse(await fetchFresh('status.json')).lastChecked;
+    if (!isNaN(Date.parse(at))) {
+      lastChecked = at;
+      try { localStorage.setItem(CHECKED_KEY, at); } catch (e) {}
+    }
+  } catch (e) {}
+  const note = document.getElementById('stale');
+  const age = lastChecked ? Date.now() - Date.parse(lastChecked) : 0;   // never known: don't warn
+  note.classList.toggle('show', CONFIG.staleAfterHours > 0 && age > CONFIG.staleAfterHours * 3600 * 1000);
+  if (lastChecked) note.textContent = 'Events last updated ' + new Date(lastChecked)
+    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Europe/London' }).replace(',', '');
+}
+
 /* Updates lastEvents. Returns false if the file couldn't be loaded. */
 async function updateEvents() {
   try {
@@ -300,14 +332,20 @@ function runningOrder(events, posters) {
 
 function eventItems() {
   const today = todayLondon();
-  return lastEvents
-    .map(e => ({ ...e, upcoming: (e.performances || []).filter(p => p.date >= today) }))
+  const newSince = new Date(Date.parse(today) - CONFIG.newForDays * 86400000).toISOString().slice(0, 10);
+  const all = lastEvents
+    .map(e => ({ ...e, isNew: !!e.firstSeen && e.firstSeen > newSince, upcoming: (e.performances || []).filter(p => p.date >= today) }))
     .filter(e => e.upcoming.length)
-    .sort((a, b) => a.upcoming[0].date.localeCompare(b.upcoming[0].date))
-    .slice(0, CONFIG.maxEvents)
+    .sort((a, b) => a.upcoming[0].date.localeCompare(b.upcoming[0].date));
+  // New shows are often months away, so they get places of their own after the next maxEvents
+  const extra = new Set(all.slice(CONFIG.maxEvents).filter(e => e.isNew)
+    .sort((a, b) => b.firstSeen.localeCompare(a.firstSeen)).slice(0, CONFIG.maxNewExtra));
+  return all
+    .filter((e, i) => i < CONFIG.maxEvents || extra.has(e))
     .map(e => ({
       kind: 'event', key: 'e' + e.id, image: e.image, url: e.url,
       today: e.upcoming[0].date === today ? todayLabel(e.upcoming[0].time) : '',
+      isNew: e.isNew,
       title: decode(e.title).trim(), type: decode(e.type),
       // "when" is part of the item so slides rebuild when a date becomes Tomorrow / Today
       perfs: e.upcoming.map(p => ({ when: fmtDate(p.date), time: p.time, soldOut: !!p.soldOut }))
@@ -393,6 +431,7 @@ function makeSlide(item) {
     s.classList.add('has-info');
     const info = el('div', 'info' + (item.perfs.length > 1 && CONFIG.maxDatesShown > 1 ? ' multi' : ''));
     if (item.today) info.appendChild(el('div', 'badge', item.today));
+    else if (item.isNew) info.appendChild(el('div', 'badge new', 'Just announced'));
     else if (item.type) info.appendChild(el('div', 'tag', item.type));
     info.appendChild(el('h2', 'title', item.title.replace(/\//g, '/\u200b')));   // allow a line break after "/"
     const allSold = item.perfs.every(p => p.soldOut);
@@ -454,6 +493,7 @@ function show(i) {
 
 let started = false;
 async function refresh() {
+  updateStaleNote();
   const online = await updateEvents();
   const posters = online ? await loadPosterItems().catch(() => []) : items.filter(it => it.kind === 'poster');
   const next = runningOrder(eventItems(), posters);

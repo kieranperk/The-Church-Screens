@@ -2,7 +2,7 @@ name: Update events
 
 on:
   schedule:
-    - cron: "*/30 * * * *"   # every 30 minutes
+    - cron: "7,37 * * * *"   # asks for every 30 minutes; GitHub often runs it only every few hours
   workflow_dispatch:          # lets you run it by hand from the Actions tab
 
 permissions:
@@ -22,10 +22,10 @@ jobs:
 
       - name: Commit if changed
         run: |
-          if [ -n "$(git status --porcelain events.json)" ]; then
+          if [ -n "$(git status --porcelain events.json status.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add events.json
+            git add events.json status.json
             git commit -m "Update events"
             git pull --rebase         # in case someone pushed meanwhile
             git push
