@@ -251,13 +251,13 @@ const decode = s => { decoder.innerHTML = s || ''; return decoder.value; };
 const todayLondon = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' }); // YYYY-MM-DD
 
 function fmtDate(iso) {
-  const days = Math.round((Date.parse(iso) - Date.parse(todayLondon())) / 86400000);
+  const days = Math.round((Date.parse(iso) - Date.parse(showDay())) / 86400000);
   if (days === 0) return 'Today';
   if (days === 1) return 'Tomorrow';
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(Date.UTC(y, m - 1, d, 12));
   const opts = { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' };
-  if (y !== Number(todayLondon().slice(0, 4))) opts.year = 'numeric';
+  if (y !== Number(showDay().slice(0, 4))) opts.year = 'numeric';
   return dt.toLocaleDateString('en-GB', opts).replace(',', '');
 }
 const fmtShort = iso => new Date(iso + 'T12:00:00Z')
@@ -341,6 +341,10 @@ function londonNow() {
   return { date: todayLondon(), min: h % 24 * 60 + Number(m) };
 }
 
+/* Today's date, except that a late show keeps its own date until its curfew */
+const showNow = () => StaffSheet.showNow(sheet.Tonight, londonNow());
+const showDay = () => showNow().date;
+
 /* A tab that can't be reached keeps its last known rows; one that is missing or has lost its headings is cleared */
 async function updateSheet() {
   if (!CONFIG.sheetId) return;
@@ -372,7 +376,7 @@ function showMessage() {
 }
 
 function updateCountdowns() {
-  const text = StaffSheet.countdown(StaffSheet.setTimes(sheet.Tonight, todayLondon()), londonNow().min);
+  const text = StaffSheet.countdown(StaffSheet.setTimes(sheet.Tonight, showDay()), showNow().min);
   document.querySelectorAll('.next').forEach(n => { if (n.textContent !== text) n.textContent = text; });
 }
 
@@ -386,7 +390,7 @@ function renderCheck() {
   }
   const now = londonNow(), WORDS = { on: '✅ On screen now', later: '🕒 Not showing yet, or outside its hours', finished: '⚪ Finished', problem: "⚠️ Can't read the date or time – try 31/12 or 31/12 6pm" };
   const status = {
-    Tonight: r => { const w = StaffSheet.parseWhen(r.Date, now.date); return !w || !w.date ? WORDS.problem : w.date > now.date ? '🕒 Shows on ' + fmtDate(w.date) : w.date < now.date ? WORDS.finished : lastEvents.some(e => (e.performances || []).some(p => p.date === now.date)) ? WORDS.on : '⚠️ No event on the website today'; },
+    Tonight: r => { const now = showNow(); const w = StaffSheet.parseWhen(r.Date, now.date); return !w || !w.date ? WORDS.problem : w.date > now.date ? '🕒 Shows on ' + fmtDate(w.date) : w.date < now.date ? WORDS.finished : lastEvents.some(e => (e.performances || []).some(p => p.date === now.date)) ? WORDS.on : '⚠️ No event on the website today'; },
     Messages: r => r.Message ? WORDS[StaffSheet.windowState(r['Show from'], r['Show until'], now)] : '⚠️ No message typed',
     Promos: r => r.Title ? WORDS[StaffSheet.windowState(r['Start date'], r['End date'], now)] : '⚠️ No title typed'
   };
@@ -401,7 +405,7 @@ function renderCheck() {
 
 /* One slide listing the next few dates */
 function listItem() {
-  const today = todayLondon();
+  const today = showDay();
   const rows = lastEvents
     .flatMap(e => (e.performances || []).filter(p => p.date >= today).map(p => ({ e, p })))
     .sort((a, b) => (a.p.date + a.p.time).localeCompare(b.p.date + b.p.time))
@@ -440,7 +444,7 @@ function runningOrder(events, posters) {
 }
 
 function eventItems() {
-  const today = todayLondon();
+  const today = showDay();
   const newSince = new Date(Date.parse(today) - CONFIG.newForDays * 86400000).toISOString().slice(0, 10);
   const all = lastEvents
     .map(e => ({ ...e, isNew: !!e.firstSeen && e.firstSeen > newSince, upcoming: (e.performances || []).filter(p => p.date >= today) }))

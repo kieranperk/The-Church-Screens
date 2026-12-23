@@ -111,6 +111,14 @@
       .filter(([, col]) => row[col]).map(([label, col]) => ({ label, ...showTime(row[col], col === 'Curfew') }));
   }
 
+  /* The show day: normally just now, but after midnight it is still last night (with minutes past 1440)
+     until the curfew typed for last night, if that is in the small hours. */
+  function showNow(rows, now) {
+    const yesterday = new Date(Date.parse(now.date) - 86400000).toISOString().slice(0, 10);
+    const end = setTimes(rows, yesterday).find(t => t.label === 'Curfew');
+    return end && end.min > now.min + 1440 ? { date: yesterday, min: now.min + 1440 } : now;
+  }
+
   /* "On stage in 25 minutes", from 90 minutes before each time; "On stage now" once the headliner is due */
   function countdown(times, nowMin) {
     const next = times.find(t => t.label !== 'Curfew' && t.min != null && t.min > nowMin);
@@ -123,6 +131,6 @@
     return main && nowMin < (end ? end.min : main.min + 90) ? 'On stage now' : '';
   }
 
-  const api = { TABS, readTab, parseWhen, windowState, showTime, setTimes, countdown };
+  const api = { TABS, readTab, parseWhen, windowState, showTime, setTimes, showNow, countdown };
   if (typeof module !== 'undefined') module.exports = api; else window.StaffSheet = api;
 })();
