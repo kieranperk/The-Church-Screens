@@ -51,6 +51,25 @@
 
   .badge.new { background: none; color: #fff; padding: 0.6vh 2vh; border: 0.35vh solid #fff; font-size: 2.8vh; }
 
+  /* Set times on tonight's slide, from the staff sheet */
+  .times { font-size: calc(3.8vh * max(0.7, var(--fit, 1))); line-height: 1.3; }
+  .times div { display: flex; gap: 2vh; }
+  .times b { font-weight: normal; opacity: 0.7; flex: 0 0 6.5em; }
+  .next { font-size: 3.4vh; font-weight: bold; line-height: 1.2; min-height: 1.2em; margin-top: 1.5vh; }
+
+  html:not(.p) .timed { display: grid; grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: 5vh; }
+  html:not(.p) .timed .next { grid-row: 2; grid-column: 1 / -1; }
+  html:not(.p) .timed .book { flex-direction: column; gap: 1vh; margin: 0; font-size: 2vh; }
+
+  /* Promo slide */
+  .promo { text-align: center; max-width: 100%; }
+  .promo .title { font-size: 11vh; margin: 0 0 3vh; }
+  .promo p { font-size: 5vh; line-height: 1.3; opacity: 0.85; white-space: pre-line; }
+
+  /* Staff message strip along the bottom */
+  #message { flex: none; width: 100%; display: none; background: #fff; color: #000; text-align: center; font-size: 4vh; font-weight: bold; line-height: 1.2; padding: 1.6vh 4vw 2vh; }
+  #message.show { display: block; }
+
   /* Booking QR code */
   .book { display: flex; align-items: center; gap: 2.5vh; margin-top: 3.5vh; font-size: 2.8vh; line-height: 1.35; }
   .book svg { flex: none; width: 24vh; height: 24vh; background: #fff; }
@@ -59,7 +78,7 @@
   /* "Coming up" list */
   .list { width: 100%; max-width: 150vh; }
   .list h2 { font-size: 5vh; font-weight: normal; letter-spacing: 0.2em; text-transform: uppercase; text-align: center; margin-bottom: 2.5vh; }
-  .row { display: flex; align-items: baseline; gap: 3vh; padding: 1.25vh 0; border-top: 1px solid rgba(255,255,255,0.25); font-size: 3.6vh; line-height: 1.2; }
+  .row { display: flex; align-items: baseline; gap: 3vh; padding: calc(1.25vh * var(--fit, 1)) 0; border-top: 1px solid rgba(255,255,255,0.25); font-size: calc(3.6vh * var(--fit, 1)); line-height: 1.2; }
   .row .rd { flex: 0 0 24vh; opacity: 0.75; }
   .row .rt { flex: 1 1 0; min-width: 0; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .row .rs { flex: none; opacity: 0.75; }
@@ -70,7 +89,7 @@
   .empty h1 { font-size: 10vh; font-weight: normal; letter-spacing: 0.12em; text-transform: uppercase; }
 
   /* Thin progress line */
-  .progress { position: fixed; left: 0; bottom: 0; width: 100%; height: 0.5vh; z-index: 5; }
+  .progress { position: fixed; left: 0; bottom: 0; width: 100%; height: 0.5vh; z-index: 5; mix-blend-mode: difference; }   /* stays visible over the message strip */
   .progress i { display: block; height: 100%; width: 0; background: #fff; }
 
   /* Fullscreen hint – shown briefly at start-up and when the mouse moves, never once fullscreen */
@@ -103,13 +122,21 @@
   html.p .soldout { font-size: 3.4vmin; margin-top: 2vmin; padding: 1.2vmin 4vmin; border-width: 0.5vmin; }
   html.p .badge { font-size: 4.4vmin; padding: 1vmin 2.6vmin; margin-bottom: 1.5vmin; }
   html.p .badge.new { font-size: 3.2vmin; padding: 0.8vmin 2.2vmin; border-width: 0.4vmin; }
+  html.p .times { font-size: calc(4.4vmin * max(0.7, var(--fit, 1))); }
+  html.p .times div { justify-content: center; gap: 3vmin; }
+  html.p .times b { flex: 0 0 5em; text-align: right; }
+  html.p .times span { flex: 0 0 5em; text-align: left; }
+  html.p .next { font-size: 4.4vmin; margin-top: 1.5vmin; }
+  html.p .promo .title { font-size: 12vmin; }
+  html.p .promo p { font-size: 5.5vmin; }
+  html.p #message { font-size: 4.6vmin; padding: 2vmin 5vmin 2.6vmin; }
   html.p .book { justify-content: center; text-align: left; font-size: 3.4vmin; gap: 3vmin; margin-top: 3vmin; }
   html.p .book svg { width: 25vmin; height: 25vmin; }
   html.p .list { max-width: none; }
   html.p .list h2 { font-size: 7vmin; margin-bottom: 5vmin; }
-  html.p .row { flex-wrap: wrap; gap: 0 3vmin; padding: 2.4vmin 0; font-size: 4vmin; }
+  html.p .row { flex-wrap: wrap; gap: 0 3vmin; padding: calc(2.4vmin * var(--fit, 1)) 0; font-size: calc(4vmin * var(--fit, 1)); }
   html.p .row .rd { flex: 1 1 0; }
-  html.p .row .rt { order: 3; flex: 0 0 100%; font-size: 5vmin; }
+  html.p .row .rt { order: 3; flex: 0 0 100%; font-size: calc(5vmin * var(--fit, 1)); }
   html.p .empty h1 { font-size: 10vmin; }
   html.p .progress { height: 0.6vmin; }
   html.p #stale { left: 3vmin; bottom: auto; top: 3vmin; font-size: 2.2vmin; }
@@ -124,16 +151,23 @@
   <div class="empty" id="empty"><h1>Coming Up</h1></div>
 </main>
 
+<div id="message"></div>
+
 <div class="progress"><i id="bar"></i></div>
 <div id="stale"></div>
 <div id="fsHint">Click for fullscreen</div>
 
 <script src="qr.js"></script>
+<script src="sheet.js"></script>
 <script>
 /* ============================ SETTINGS ============================ */
 const CONFIG = {
   eventsFile: 'events.json',   // kept up to date by the GitHub Action (scripts/fetch_events.py)
   maxEvents: 12,               // how many upcoming events to cycle through
+  sheetId: '1lKdeM1BsacH7f2bxGzB-SS21m6yTTum9Er0f5xGjz88',   // staff Google Sheet ('' = off); must stay viewable by anyone with the link
+  sheetSeconds: 60,            // how often to look for sheet changes
+  promoEvery: 4,               // show a promo after every N event slides
+  secondsPerMessage: 10,       // time each message shows when there are several
   newForDays: 14,              // how long an event counts as "Just announced" (0 = off)
   maxNewExtra: 4,              // newly announced events shown even if they're beyond maxEvents
   staleAfterHours: 24,         // show a small note if event updates stop for this long (0 = off)
@@ -156,10 +190,11 @@ const CONFIG = {
    screen that must start fullscreen with no one touching it, launch the
    browser in kiosk mode:  chrome --kiosk <page address>
    ==================================================================== */
+const CHECK = new URLSearchParams(location.search).has('check');   // ?check = staff page listing what the sheet is doing
 const root = document.documentElement;
 const isFS = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 function goFS() {
-  if (isFS()) return;
+  if (isFS() || CHECK) return;
   const fn = root.requestFullscreen || root.webkitRequestFullscreen || root.msRequestFullscreen;
   if (fn) { try { const p = fn.call(root); if (p && p.catch) p.catch(()=>{}); } catch (e) {} }
 }
@@ -243,7 +278,7 @@ async function fetchFresh(url) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 20000);
   try {
-    const r = await fetch(url + '?t=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
+    const r = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store', signal: ctl.signal });
     if (!r.ok) throw new Error(url + ': HTTP ' + r.status);
     return await r.text();
   } finally { clearTimeout(t); }
@@ -296,6 +331,74 @@ function todayLabel(time) {
   return h >= 17 ? 'Tonight' : 'Today';
 }
 
+/* ============================ STAFF SHEET ============================ */
+const SHEET_KEY = 'church-venue-sheet';
+let sheet = { Tonight: [], Messages: [], Promos: [] }, sheetProblems = {};
+try { sheet = { ...sheet, ...JSON.parse(localStorage.getItem(SHEET_KEY)) }; } catch (e) {}
+
+function londonNow() {
+  const [h, m] = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit' }).split(':');
+  return { date: todayLondon(), min: h % 24 * 60 + Number(m) };
+}
+
+/* A tab that can't be reached keeps its last known rows; one that is missing or has lost its headings is cleared */
+async function updateSheet() {
+  if (!CONFIG.sheetId) return;
+  await Promise.all(Object.keys(StaffSheet.TABS).map(async name => {
+    let csv;
+    try {
+      csv = await fetchFresh(`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${name}`);
+    } catch (e) { sheetProblems[name] = 'the sheet could not be reached (is it still shared with anyone who has the link?)'; return; }
+    try { sheet[name] = StaffSheet.readTab(name, csv); delete sheetProblems[name]; }
+    catch (e) { sheet[name] = []; sheetProblems[name] = e.message; }
+  }));
+  try { localStorage.setItem(SHEET_KEY, JSON.stringify(sheet)); } catch (e) {}
+}
+
+const liveRows = (name, main, from, until) => sheet[name].filter(r => r[main] && StaffSheet.windowState(r[from], r[until], londonNow()) === 'on');
+const promoItems = () => liveRows('Promos', 'Title', 'Start date', 'End date')
+  .map(r => ({ kind: 'promo', key: 'promo' + r.Title, title: r.Title, details: r.Details }));
+
+let msgIndex = 0;
+function showMessage() {
+  const live = liveRows('Messages', 'Message', 'Show from', 'Show until').map(r => r.Message);
+  const box = document.getElementById('message');
+  const text = live.length ? live[msgIndex++ % live.length] : '';
+  if (box.textContent === text) return;
+  const before = box.offsetHeight;
+  box.textContent = text;
+  box.classList.toggle('show', !!text);
+  if (box.offsetHeight !== before) slides.forEach(fitTitle);   // the slides have more or less room now
+}
+
+function updateCountdowns() {
+  const text = StaffSheet.countdown(StaffSheet.setTimes(sheet.Tonight, todayLondon()), londonNow().min);
+  document.querySelectorAll('.next').forEach(n => { if (n.textContent !== text) n.textContent = text; });
+}
+
+/* ?check – tells staff what each row is doing and why */
+function renderCheck() {
+  let page = document.getElementById('check');
+  if (!page) {
+    page = document.body.appendChild(el('div'));
+    page.id = 'check';
+    page.style.cssText = 'position:fixed;inset:0;z-index:100;overflow:auto;background:#fff;color:#111;font:18px/1.5 Arial,sans-serif;padding:24px;cursor:auto;user-select:text;-webkit-user-select:text';
+  }
+  const now = londonNow(), WORDS = { on: '✅ On screen now', later: '🕒 Not showing yet, or outside its hours', finished: '⚪ Finished', problem: "⚠️ Can't read the date or time – try 31/12 or 31/12 6pm" };
+  const status = {
+    Tonight: r => { const w = StaffSheet.parseWhen(r.Date, now.date); return !w || !w.date ? WORDS.problem : w.date > now.date ? '🕒 Shows on ' + fmtDate(w.date) : w.date < now.date ? WORDS.finished : lastEvents.some(e => (e.performances || []).some(p => p.date === now.date)) ? WORDS.on : '⚠️ No event on the website today'; },
+    Messages: r => r.Message ? WORDS[StaffSheet.windowState(r['Show from'], r['Show until'], now)] : '⚠️ No message typed',
+    Promos: r => r.Title ? WORDS[StaffSheet.windowState(r['Start date'], r['End date'], now)] : '⚠️ No title typed'
+  };
+  page.replaceChildren(el('h1', '', 'Screen sheet check'), el('p', '', 'Updates by itself about once a minute.'));
+  for (const name of Object.keys(StaffSheet.TABS)) {
+    const h = el('h2', '', name); h.style.marginTop = '24px'; page.appendChild(h);
+    if (sheetProblems[name]) page.appendChild(el('p', '', '⚠️ Problem: ' + sheetProblems[name]));
+    else if (!sheet[name].length) page.appendChild(el('p', '', 'Nothing typed in this tab.'));
+    sheet[name].forEach(r => page.appendChild(el('p', '', `${status[name](r)} – ${Object.values(r).filter(Boolean).join(' · ')}`)));
+  }
+}
+
 /* One slide listing the next few dates */
 function listItem() {
   const today = todayLondon();
@@ -314,6 +417,12 @@ function listItem() {
 function runningOrder(events, posters) {
   const tonight = events.filter(e => e.today);
   const rest = events.filter(e => !e.today).concat(posters);
+  const promos = promoItems();
+  if (promos.length) {   // spread through the cycle, each shown at least once
+    let k = 0;
+    for (let i = CONFIG.promoEvery; i < rest.length; i += CONFIG.promoEvery + 1) rest.splice(i, 0, promos[k++ % promos.length]);
+    while (k < promos.length) rest.push(promos[k++]);
+  }
   const list = listItem();
   if (list) {
     if (rest.length >= 8) rest.splice(Math.ceil(rest.length / 2), 0, list);
@@ -346,6 +455,7 @@ function eventItems() {
       kind: 'event', key: 'e' + e.id, image: e.image, url: e.url,
       today: e.upcoming[0].date === today ? todayLabel(e.upcoming[0].time) : '',
       isNew: e.isNew,
+      times: e.upcoming[0].date === today ? StaffSheet.setTimes(sheet.Tonight, today) : [],
       title: decode(e.title).trim(), type: decode(e.type),
       // "when" is part of the item so slides rebuild when a date becomes Tomorrow / Today
       perfs: e.upcoming.map(p => ({ when: fmtDate(p.date), time: p.time, soldOut: !!p.soldOut }))
@@ -412,6 +522,13 @@ function makeListSlide(item) {
 
 function makeSlide(item) {
   if (item.kind === 'list') return makeListSlide(item);
+  if (item.kind === 'promo') {
+    const s = el('div', 'slide'), box = el('div', 'promo');
+    box.appendChild(el('h2', 'title', item.title));
+    if (item.details) box.appendChild(el('p', '', item.details));
+    s.appendChild(box);
+    return s;
+  }
   const s = el('div', 'slide');
   const art = el('div', 'art');
   const img = document.createElement('img');
@@ -435,7 +552,14 @@ function makeSlide(item) {
     else if (item.type) info.appendChild(el('div', 'tag', item.type));
     info.appendChild(el('h2', 'title', item.title.replace(/\//g, '/\u200b')));   // allow a line break after "/"
     const allSold = item.perfs.every(p => p.soldOut);
+    if (item.times.length) {
+      const box = el('div', 'times');
+      item.times.forEach(t => { const row = el('div'); row.append(el('b', '', t.label), el('span', '', t.text)); box.appendChild(row); });
+      const timed = info.appendChild(el('div', 'timed'));
+      timed.append(box, el('div', 'next'));
+    }
     item.perfs.slice(0, CONFIG.maxDatesShown).forEach((p, i) => {
+      if (i === 0 && item.times.length) return;   // the set times replace today's single time
       const w = el('div', 'when');
       if (!(item.today && i === 0)) w.appendChild(el('span', 'd', p.when));   // the badge already says it
       const t = el('span', 't', fmtTime(p.time));
@@ -450,19 +574,19 @@ function makeSlide(item) {
     if (qr) {
       const book = el('div', 'book');
       book.append(qr, el('div', '', 'Scan for details & booking'));
-      info.appendChild(book);
+      (info.querySelector('.timed') || info).appendChild(book);
     }
     s.appendChild(info);
   }
   return s;
 }
 
-/* Shrink the title until the details fit the slide (long names, several dates) */
+/* Shrink the text until it fits the slide (long names, several dates, a message strip) */
 function fitTitle(s) {
-  const title = s.querySelector('.title');
+  const title = s.querySelector('.title, .list h2');
   if (!title) return;
   const info = title.parentElement;
-  const maxH = s.clientHeight * (root.classList.contains('p') ? 0.5 : 1);   // portrait: leave half for the poster
+  const maxH = s.clientHeight * (root.classList.contains('p') && s.querySelector('.art') ? 0.5 : 1);   // portrait: leave half for the poster
   for (let fit = 1; fit >= 0.5; fit -= 0.05) {
     info.style.setProperty('--fit', fit);
     if (info.offsetHeight <= maxH && title.scrollWidth <= title.clientWidth) break;
@@ -496,6 +620,10 @@ async function refresh() {
   updateStaleNote();
   const online = await updateEvents();
   const posters = online ? await loadPosterItems().catch(() => []) : items.filter(it => it.kind === 'poster');
+  rebuild(posters);
+}
+
+function rebuild(posters) {
   const next = runningOrder(eventItems(), posters);
   if (started && JSON.stringify(next) === JSON.stringify(items)) {   // unchanged – don't interrupt playback
     stage.querySelectorAll('img[data-retry]').forEach(i => { i.src = i.src; });   // retry images that failed
@@ -505,6 +633,7 @@ async function refresh() {
   const current = items[idx] && items[idx].key;
   items = next;
   build(items);
+  updateCountdowns();
   const keep = items.findIndex(it => it.key === current);
   show(keep >= 0 ? keep : 0);
 }
@@ -515,8 +644,17 @@ window.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft') show(idx - 1);
 });
 
-refresh();
+async function sheetTick() {
+  await updateSheet();
+  if (started) rebuild(items.filter(it => it.kind === 'poster'));   // also starts and ends timed promos
+  if (CHECK) renderCheck();
+}
+showMessage();
+refresh().then(sheetTick).then(showMessage);   // events first: a slow sheet mustn't hold up the screen
 setInterval(refresh, CONFIG.refreshMinutes * 60 * 1000);
+setInterval(sheetTick, CONFIG.sheetSeconds * 1000);
+setInterval(showMessage, CONFIG.secondsPerMessage * 1000);
+setInterval(updateCountdowns, 5000);
 
 /* Periodic reload. Skipped while click-to-fullscreen is active (a reload would drop out of it and
    need another click), and put off while offline (it would leave a browser error page on screen). */
